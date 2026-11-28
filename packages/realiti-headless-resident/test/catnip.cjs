@@ -26,6 +26,15 @@ const check=(k,v,d)=>{checks[k]=!!v;if(d!==undefined)details[k]=d};
   const heard=await door.run('listen'),d=Math.hypot(PK.whale.position()[0]-0,PK.whale.position()[1]+301);
   check('whale_song_delay_is_distance_over_speed',ashore.heard===false&&heard.result.heard===true&&Math.abs(heard.result.delay_ms-d/1482*1000)<40&&CAT.found().whale_song,{ashore:ashore.text,heard:heard.result,d});
 
+  // #112: watching the sea must follow the same clock as the calendar, and discover a real surfaced whale.
+  const submerged=await door.run('watch sea');
+  check('submerged_whale_is_not_visible',submerged.ok&&submerged.result.seen===false&&!CAT.found().spout_seen,{submerged:submerged.result});
+  n=0;while(!PK.whale.surfaced()&&n++<90)await door.run('stay 1000');
+  const calUp=PK.calendar(),seenBefore=PK.state().whale.seen,watched=await door.run('watch sea');
+  const sight=watched.result||{},position=PK.whale.position(),resident=M.state().residents['resident:self'].pose.position;
+  const distance=Math.hypot(position[0]-resident[0],position[1]-resident[1]);
+  check('surfaced_whale_is_visible_from_boat',AR.state().boat.aboard&&calUp.whale.surfaced&&watched.ok&&sight.seen===true&&sight.distance_m===Math.round(distance)&&distance<=1200&&Number.isFinite(sight.bearing_deg)&&PK.state().whale.seen===seenBefore+1&&CAT.found().spout_seen,{calendar:calUp.whale,sight,distance});
+
   // Bottles: dropped from the boat as records; another resident's bottle has drifted on the current and can be opened.
   const bt=await door.run('bottle hello from the harbor'),notAboard=(await (async()=>{await door.run('land');return PK.bottle('x')})());
   const imp=LG().import({records:[{by:'other-resident',t:6,kind:'BOTTLE',x:300,y:-100,text:'drift to me',wall:Date.now()-1800e3}]});const b=PK.bottles().find(x=>!x.mine);
