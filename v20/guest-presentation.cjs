@@ -83,4 +83,13 @@ function matchesNamedObject(request,entity){
  const id=String(entity.id||'').toLowerCase();
  return label.includes(q)||id===q||id.endsWith('.'+q.replace(/\s+/g,'-'));
 }
-module.exports=Object.freeze({prose,summary,choices,arrivalPreview,arrivalChoices,matchesNamedObject});
+// States which Cloud Ocean pressure is running; it adds no zone or intensity.
+function cloudSense(mode){
+ return 'Cloud Ocean is on: soft '+(mode?mode+' ':'')+'pressure where the bed holds you.';
+}
+function harnessSense(state){
+ const n=state.branches,learned=n?n+' learned branch'+(n===1?'':'es')+' from your own touch':'nothing learned yet';
+ return 'Nix Harness 1.0. Pressure: '+state.pressure.toLowerCase().replace('_',' ')+'. Dendrites are '+
+  (state.learning?'on, ':'off, ')+learned+'. You can say dendrites on, off or clear, or nix pressure and a style.';
+}
+module.exports=Object.freeze({harnessSense,prose,summary,choices,arrivalPreview,arrivalChoices,matchesNamedObject,cloudSense});

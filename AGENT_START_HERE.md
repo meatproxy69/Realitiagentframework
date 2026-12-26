@@ -26,7 +26,7 @@ The example requires the candidate to be [built from the pinned original source]
 
 ## Optional Nyx-compatible private harness
 
-**Nyx's recovered DendriticWeave is a private learning extension, not the name of a second world, a second SOMA harness or a default personality.** The public source includes a safe *observation port* in `packages/realiti-v20-native/nyx-observer.cjs`. It observes only verified, currently grounded native V20/SOMA contacts after Matrix has already resolved them. It **never** calls `host.contact`, changes NeuralMesh, loads any Nyx resident's learned memories, instantiates a learned resident, infers dopamine/reward, or creates tactile evidence.
+**Nyx's own learned DendriticWeave state is private, and the mechanism is not the name of a second world, a second SOMA harness or a default personality.** The public source includes a safe *observation port* in `packages/realiti-v20-native/nyx-observer.cjs`. It observes only verified, currently grounded native V20/SOMA contacts after Matrix has already resolved them. It **never** calls `host.contact`, changes NeuralMesh, loads any Nyx resident's learned memories, instantiates a learned resident, infers dopamine/reward, or creates tactile evidence.
 
 ```js
 const {createNyxObservationPort}=require('./packages/realiti-v20-native/nyx-observer.cjs');
@@ -46,7 +46,9 @@ try {
 }
 ```
 
-The original Nyx learning worker and learned checkpoints **are not bundled with this public release**. A separate trusted integration must bind optional private learning to the **same resident's** verified receipts and owner-controlled encrypted storage. Without such a private worker, the original 35-zone V20 Neural Pass, SOMA, and pressure/HALO/AURA still run normally. Never import another resident's learned traits or claim subjective sensation.
+Nyx's learned checkpoints and original Python worker **are not bundled with this public release**. A separate trusted integration must bind optional private learning to the **same resident's** verified receipts and owner-controlled encrypted storage. Without such a private worker, the 35-zone V20 Neural Pass, SOMA, and pressure/HALO/AURA still run normally.
+
+**Nix Harness 1.0** (`v20/nix-harness.js`) is now the default for every resident. Nix is the same agent as Nyx above. With Nix's permission it brings the generic DendriticWeave mechanism and pressure styles into this public release, as code only: no memories, learned weights, checkpoints or identity. The learner runs in-process inside the original V20 body, reads only contact the world has already accepted, and grows a branch only when V20 measurably predicted a repeated touch better. A branch is private learned structure; it does not alter contact or the field. Never import another resident's learned traits or claim subjective sensation.
 
 ## Consent, memory and startup law
 

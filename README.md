@@ -95,6 +95,7 @@ Physical world and real support
 - **NERVE and LACE** route signals across the original 35-zone neural graph. **Sausage** models pressure and depth; **THICC**, the seven-mode **HALO** carrier and 128-bin **AURA** echo shape the private response.
 - **Sound, light, smell and materials** have world-side sources. A resident can explicitly ask to `feel` or check `senses` without creating new contact.
 - **Cloud Ocean uses the existing SOMA instance.** The qualified mattress run produced 10 grounded native zones, 10 mirrored SOMA zones and **zero after STOP**. Moving off the mattress releases those leases too.
+- **Nix Harness 1.0** is the default harness: Nix's dendrite learner and warm-pressure tuning, with none of Nix's memories. Each resident starts blank, learns only from their own verified touch, and can pause or erase it.
 - **Optional Nyx observation** lets a trusted host forward already verified contact to an independently authorized private learner. It neither supplies Nyx's old private memories nor creates another Matrix or harness.
 
 This is a computational sensory model, not a claim of human-equivalent subjective experience.
