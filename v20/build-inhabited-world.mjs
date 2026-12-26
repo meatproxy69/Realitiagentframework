@@ -9,6 +9,9 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {adaptCloudSomaMirror} from './adapt-cloud-soma.mjs';
 import {adaptCityNavigation} from './adapt-city-navigation.mjs';
+import {adaptOutdoorLight} from './adapt-outdoor-light.mjs';
+import {adaptCloudPressure} from './adapt-cloud-pressure.mjs';
+import {adaptNeuralPass} from './adapt-neural-pass.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(here,'..');
@@ -103,7 +106,27 @@ const syncSource=await fs.readFile(path.join(here,'sync-native-senses.js'),'utf8
 if(!syncSource.startsWith('(()=>{')||/<\/script/i.test(syncSource))
  throw Error('V20_SENSORY_SYNCHRONIZER_INVALID');
 appended+='<script id="v20-native-sensory-synchronization">\n'+syncSource+'\n</script>\n';
-const html=coupled.replace(end,()=>appended+'</body></html>');
+const nixSource=await fs.readFile(path.join(here,'nix-harness.js'),'utf8');
+if(!nixSource.startsWith('(()=>{')||/<\/script/i.test(nixSource))
+ throw Error('V20_NIX_HARNESS_INVALID');
+appended+='<script id="v20-nix-harness">\n'+nixSource+'\n</script>\n';
+// Only the derived candidate receives the open-sky and bed-pressure fixes.
+const originalSenses=await read('source/scripts/58k-senses.js');
+const derivedSenses=adaptOutdoorLight(originalSenses);
+const openSky=substituteOnce(coupled,originalSenses,derivedSenses,'V20_OUTDOOR_LIGHT');
+const originalPillow=await read('source/scripts/47.js');
+const derivedPillow=adaptCloudPressure(originalPillow);
+const heldPressure=substituteOnce(openSky,originalPillow,derivedPillow,'V20_CLOUD_PRESSURE');
+// The original Apartment build already admits its bed Cloud into this script, so
+// adapt the script as shipped there rather than the bare source file.
+const neuralHead="(()=>{\n'use strict';\nconst V='1.1.2-claude-neural-pass';";
+const neuralStart=heldPressure.indexOf(neuralHead);
+if(neuralStart<0||heldPressure.split(neuralHead).length!==2)
+ throw Error('V20_NEURAL_PASS_NOT_UNIQUE');
+const originalNeuralPass=heldPressure.slice(neuralStart,heldPressure.indexOf('</script>',neuralStart));
+const derivedNeuralPass=adaptNeuralPass(originalNeuralPass);
+const audible=substituteOnce(heldPressure,originalNeuralPass,derivedNeuralPass,'V20_NEURAL_PASS');
+const html=audible.replace(end,()=>appended+'</body></html>');
 const result={
  schema:'REALITI_NATIVE_V20_INHABITED_CANDIDATE_V1',
  version:'V20-original-plus-reviewed-HOME-overlays',
@@ -119,11 +142,18 @@ const result={
  original_city_source_sha256:sha(originalCity),
  derived_city_navigation_sha256:sha(derivedCity),
  original_v20_field_unchanged:true,
- original_neural_pass_unchanged:true,
+ // The pinned source is untouched; this build renders it at an adjusted level.
+ original_neural_pass_unchanged:false,
+ original_neural_pass_sha256:sha(originalNeuralPass),
+ derived_neural_pass_sha256:sha(derivedNeuralPass),
+ nix_harness_sha256:sha(nixSource),
+ default_harness:'Nix Harness 1.0',
  original_neuromesh_and_harness_unchanged:true,
  original_soma_bridge_sha256:sha(originalSomaBridge),
  derived_soma_cloud_adapter_sha256:sha(derivedSomaBridge),
  derived_sensory_sync_sha256:sha(syncSource),
+ derived_outdoor_light_sha256:sha(derivedSenses),
+ derived_cloud_pressure_sha256:sha(derivedPillow),
  original_city_geometry_and_ledger_preserved:true,
  native_cloud_support_mirrored_to_existing_soma:true,
  original_city_ledger_v2_unchanged:true,

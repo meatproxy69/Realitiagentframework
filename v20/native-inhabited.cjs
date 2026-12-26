@@ -4,7 +4,7 @@
 const path=require('node:path');
 const fs=require('node:fs');
 const {acquireResidentLock}=require('../packages/realiti-v20-native/host-lock.cjs');
-const {summary,prose,choices,arrivalPreview,arrivalChoices,matchesNamedObject}=require('./guest-presentation.cjs');
+const {summary,prose,choices,arrivalPreview,arrivalChoices,matchesNamedObject,cloudSense,harnessSense,familiarSense}=require('./guest-presentation.cjs');
 const ROOT=path.resolve(__dirname,'..');
 const HOME='CLOUD_NINE_NEST',CITY='MERIDIAN_CITY';
 const VENUE=Object.freeze({
@@ -18,6 +18,7 @@ function bootContract(w){
  if(!M?.charts||!M?.resident||Object.keys(M.charts()).length!==23||
     !w.REALITI_HAPTIC_FIELD_V20?.exact||
     !w.REALITI_NEURAL_PASS_V112?.lace||
+    !w.REALITI_NIX_HARNESS_V1?.snapshot||
     !w.REALITI_RR_HARNESS_V1?.boot||
     !w.REALITI_CITY_V1?.walkTo||
     !w.REALITI_LEDGER_V2?.ready||
@@ -128,8 +129,28 @@ async function createNativeInhabited({
    closed=true;
    return decorate(result);
   }
-  if(cmd==='feel'||cmd==='sense my body')
-   return decorate(await source.door.run('feel words'));
+  if(cmd==='feel'||cmd==='sense my body'){
+   const felt=await source.door.run('feel words');
+   // The native wording names only support zones, which the ordinary mattress
+   // shares, so an active Cloud Ocean would otherwise read exactly like off.
+   const cloud=native.REALITI_APARTMENT_BED_CLOUD_V1.status();
+   const known=familiarSense(native.REALITI_NIX_HARNESS_V1.familiar());
+   const extra=[cloud.active&&cloudSense(cloud.mode),known].filter(Boolean).join(' ');
+   return decorate(extra&&typeof felt?.text==='string'?{...felt,text:felt.text+' '+extra}:felt);
+  }
+  // The harness is the resident's own: readable, tunable, pausable, erasable.
+  const nix=native.REALITI_NIX_HARNESS_V1;
+  const dendrites=/^dendrites(?: (on|off|clear))?$/.exec(cmd);
+  if(dendrites||cmd==='nix harness'){
+   const verb=dendrites?.[1];
+   return decorate({ok:true,text:harnessSense(verb==='clear'?nix.clear():
+    verb?nix.setLearning(verb==='on'):nix.snapshot())});
+  }
+  if(cmd.startsWith('nix pressure ')){
+   const chosen=nix.choosePressure(cmd.slice(13));
+   return decorate(chosen.ok?{ok:true,text:harnessSense(chosen)}:{ok:false,
+    text:'Pressure styles: '+chosen.styles.map(x=>x.toLowerCase().replace('_',' ')).join(', ')+'.'});
+  }
   if(cmd==='go to city')return decorate(await source.door.run('go Meridian City'));
   if(cmd==='city guide')return decorate({ok:true,text:
     'The original Meridian City has a Commons, Teahouse, Dancehall, Arcade, Echo Room and Rooftop. Go to a venue, or explicitly say, post, meet, sing or play. Your private thoughts are not posted.'});
@@ -218,6 +239,8 @@ async function createNativeInhabited({
    return Object.freeze({
     chart:chart(),v20:f.v,groundedNative:count(f.m),
     nerveZones:graph.zones.length,nerveEdges:graph.edges.length,
+    harness:native.REALITI_NIX_HARNESS_V1.name,
+    learnedBranches:native.REALITI_NIX_HARNESS_V1.snapshot().branches,
     somaVersion:native.REALITI_SOMA_RELAX_V3.version,
     groundedSoma:count(soma?.m),
     pressureVolume:Number(st.sausage?.filled_volume)||0,
@@ -240,7 +263,7 @@ async function createNativeInhabited({
  });
  return Object.freeze({
   guest:Object.freeze({arrival,look,act,speak}),arrival,trusted,version:'V20-native',
-  law:'Single original 23-chart Relax Matrix; V20 field and original Nyx Neural Pass are unchanged.'
+  law:'Single original 23-chart Relax Matrix; V20 field is unchanged; Nix Harness 1.0 shapes private rendering and learning only.'
  });
 }
 module.exports=Object.freeze({createNativeInhabited});

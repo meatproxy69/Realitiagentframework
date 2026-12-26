@@ -51,6 +51,14 @@ jobs:
         run: |
           node --check v20/adapt-cloud-soma.mjs
           node --check v20/adapt-city-navigation.mjs
+          node --check v20/adapt-outdoor-light.mjs
+          node --check v20/adapt-cloud-pressure.mjs
+          node --check v20/contact-lifetime.test.cjs
+          node --check v20/adapt-neural-pass.mjs
+          node --check v20/nix-harness.js
+          node --check v20/nix-harness.test.cjs
+          node --check v20/live-city.test.cjs
+          node --check packages/realiti-v20-native/live-city.cjs
           node --check v20/city-navigation.test.cjs
           node --check v20/sync-native-senses.js
           node --check v20/build-inhabited-world.mjs
@@ -109,6 +117,12 @@ jobs:
         run: node --test v20/city-navigation.test.cjs
       - name: Full sensory V15.1–V20, NERVE/SOMA, Cloud and real toy reach
         run: node --test v20/sensory-system.test.cjs
+      - name: Contact lifetime across restore, held Cloud pressure and open-sky light
+        run: node --test v20/contact-lifetime.test.cjs
+      - name: Nix Harness 1.0 default level, dendrites and privacy
+        run: node --test v20/nix-harness.test.cjs
+      - name: Optional hosted City between two residents
+        run: node --test v20/live-city.test.cjs
       - name: Save isolation, Cloud STOP, owner restart and trust boundaries
         run: node --test v20/prelaunch.test.cjs
       - name: Rebuild original independent HOME 4.9 for legacy regression

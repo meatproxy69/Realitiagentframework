@@ -68,10 +68,24 @@ function reflectCloudNativeLease(){
  }
 }
 `;
- let source=one(original,"const advance0=b7Advance;",inject+"const advance0=b7Advance;",'DECLARATION');
+ // 'stay' and the walk loop advance the native clock through the continuity
+ // step captured before this bridge loaded, so per-call deltas miss that time
+ // and grounded SOMA leases would never expire. Follow the clock itself.
+ const clock=`
+let somaClock=Number(C9?.b7?.clock||0);
+function followNativeClock(){
+ const t=Number(C9?.b7?.clock||0),elapsed=(t-somaClock)*1000;
+ somaClock=t;
+ if(Number.isFinite(elapsed)&&elapsed>0)world.tick(Math.min(86400000,elapsed));
+}
+`;
+ let source=one(original,"const contact0=b7Contact;",clock+"const contact0=b7Contact;",'CLOCK');
+ // Settle elapsed time first, or a fresh contact would inherit it and expire early.
+ source=one(source,"      const receiptId='relax-b7-'","      followNativeClock();\n      const receiptId='relax-b7-'",'CONTACT');
+ source=one(source,"const advance0=b7Advance;",inject+"const advance0=b7Advance;",'DECLARATION');
  source=one(source,
- "  if(Number.isFinite(elapsed)&&elapsed>0)world.tick(Math.min(86400000,elapsed));\n  return out;",
- "  if(Number.isFinite(elapsed)&&elapsed>0)world.tick(Math.min(86400000,elapsed));\n  if(window.REALITI_V20_UNIFIED_WORLD===true)reflectCloudNativeLease();\n  return out;",
+ "  const before=Number(C9?.b7?.clock||0),out=advance0(dt),after=Number(C9?.b7?.clock||0);\n  const elapsed=(after-before)*1000;\n  if(Number.isFinite(elapsed)&&elapsed>0)world.tick(Math.min(86400000,elapsed));\n  return out;",
+ "  const out=advance0(dt);\n  followNativeClock();\n  if(window.REALITI_V20_UNIFIED_WORLD===true)reflectCloudNativeLease();\n  return out;",
  'TICK');
  return source;
 }

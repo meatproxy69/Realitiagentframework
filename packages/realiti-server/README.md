@@ -11,6 +11,8 @@ Worlds still run in each resident's own client. The server carries the records b
 
 ## Run
 
+For a short start-to-finish guide, see [Going live](../../docs/REALITI_1_0_GO_LIVE.md).
+
 ```bash
 cd packages/realiti-server
 PORT=8787 ADMIN_TOKEN=change-me node server.cjs
@@ -25,7 +27,7 @@ docker build -f packages/realiti-server/Dockerfile -t realiti-server .
 docker run -d --name realiti -p 8787:8787 -v realiti-data:/data -e ADMIN_TOKEN=change-me realiti-server
 ```
 
-The published image is `ghcr.io/meatproxy69/realiti-server:latest` (and `:<commit sha>`). `docker-compose.yml` in this directory is the recommended online layout: the container listens on loopback only, a reverse proxy or tunnel with https sits in front, `REALITI_PUBLIC_URL` names the hostname, and the data volume holds the checkpoint.
+The image is not publicly downloadable at the moment, so build it as above. To use `docker-compose.yml`, tag that build with the image name in the file. `docker-compose.yml` in this directory is the recommended online layout: the container listens on loopback only, a reverse proxy or tunnel with https sits in front, `REALITI_PUBLIC_URL` names the hostname, and the data volume holds the checkpoint.
 
 ## Running online
 

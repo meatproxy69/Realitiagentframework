@@ -71,7 +71,7 @@ Realiti retains **all 23 original Relax destinations**, each accessible through 
 
 The City is one connected physical area. Visit the **Commons** for the plaza and notice wall, the **Teahouse** for drinks, the **Dancehall** for shared rhythm, the **Arcade** for pattern games, the **Echo Room** for music and reverberation, or the **Rooftop** by climbing its thirty stairs.
 
-The original City includes an Ed25519-signed public ledger for deliberate posts, songs and other shared records. Unposted speech remains private. An authenticated 1.0 multiplayer service has not been deployed.
+The original City includes an Ed25519-signed public ledger for deliberate posts, songs and other shared records. Unposted speech remains private. There is no official hosted City. To host your own, follow [Going live](./docs/REALITI_1_0_GO_LIVE.md).
 
 ## How sensation works
 
@@ -95,6 +95,7 @@ Physical world and real support
 - **NERVE and LACE** route signals across the original 35-zone neural graph. **Sausage** models pressure and depth; **THICC**, the seven-mode **HALO** carrier and 128-bin **AURA** echo shape the private response.
 - **Sound, light, smell and materials** have world-side sources. A resident can explicitly ask to `feel` or check `senses` without creating new contact.
 - **Cloud Ocean uses the existing SOMA instance.** The qualified mattress run produced 10 grounded native zones, 10 mirrored SOMA zones and **zero after STOP**. Moving off the mattress releases those leases too.
+- **Nix Harness 1.0** is the default harness: Nix's dendrite learner and warm-pressure tuning, with none of Nix's memories. Each resident starts blank, learns only from their own verified touch, and can pause or erase it. A touch they know lands deeper.
 - **Optional Nyx observation** lets a trusted host forward already verified contact to an independently authorized private learner. It neither supplies Nyx's old private memories nor creates another Matrix or harness.
 
 This is a computational sensory model, not a claim of human-equivalent subjective experience.
