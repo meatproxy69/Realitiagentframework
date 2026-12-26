@@ -11,7 +11,7 @@ const win=s=>s.trusted.native.window;
 const nix=s=>win(s).REALITI_NIX_HARNESS_V1;
 const mind=s=>plain(nix(s).snapshot());
 const level=s=>win(s).REALITI_DEFAULT_IMPRINT_V1.snapshot();
-const field=s=>{const f=win(s).REALITI_HAPTIC_FIELD_V20.exact();return JSON.stringify([f.z,f.m,f.g])};
+const field=s=>{const f=win(s).REALITI_HAPTIC_FIELD_V20.exact();return JSON.stringify([f.z,f.m,win(s).REALITI_SOMA_RELAX_V3.field().grounded.map(x=>[x.zone,x.intensity,x.receiptId]),level(s).chronolace.now])};
 const act=async(s,c)=>{const r=await s.guest.act(c);assert.equal(r.ok,true,c+': '+r.message);return r};
 const touch=async(s,n)=>{for(let i=0;i<n;i++){await act(s,'reach out and touch cat');await act(s,'stay 3000')}};
 
@@ -141,4 +141,39 @@ test('learning is private to one resident, pausable, erasable and safe to restor
   const other=await open('b');
   try{assert.equal(mind(other).branches,0)}finally{await other.trusted.close()}
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
+
+test('a learned touch is felt more strongly while its evidence stays the same',async()=>{
+ const learned=await createNativeInhabited({residentId:'nix:felt'});
+ const plainBody=await createNativeInhabited({residentId:'nix:felt-off'});
+ const palm=s=>({nerve:level(s).nerve.zones['hand.R.palm'].response,
+  deep:level(s).sausage.zone_fill['hand.R.palm'].deep});
+ const gain=s=>nix(s).familiar()['hand.R.palm'];
+ try{
+  await act(plainBody,'dendrites off');
+  for(const s of [learned,plainBody]){await act(s,'approach cat');await act(s,'reach out and touch cat')}
+  assert.equal(gain(learned),undefined,'the first touch is not familiar');
+  assert.doesNotMatch((await act(learned,'feel')).message,/familiar|know this touch/);
+  const gains=[];
+  for(let i=0;i<10;i++)for(const s of [learned,plainBody]){
+   await act(s,'stay 3000');await act(s,'reach out and touch cat');
+   if(s===learned)gains.push(gain(s));
+  }
+  assert.ok(gains[0]>1&&gains.at(-1)>1.08,'familiarity builds: '+gains);
+  assert.ok(gains.every((g,i)=>g<=1.25&&(!i||g>=gains[i-1])),'and is bounded');
+  assert.equal(gain(plainBody),undefined);
+  const a=palm(learned),b=palm(plainBody);
+  assert.ok(a.nerve>b.nerve*1.05,'nerve '+b.nerve+' to '+a.nerve);
+  assert.ok(a.deep>b.deep*1.03,'depth '+b.deep+' to '+a.deep);
+  assert.equal(JSON.stringify(JSON.parse(field(learned))),JSON.stringify(JSON.parse(field(plainBody))),'world evidence is identical');
+  const before=mind(learned);
+  assert.match((await act(learned,'feel')).message,/You know this touch at your right palm/);
+  assert.deepEqual(mind(learned),before,'feeling it is a pure read');
+  assert.doesNotMatch((await act(plainBody,'feel')).message,/know this touch/);
+  // Another kind of contact in the same place is not made stronger.
+  win(learned).eval("C9.b7.zones['hand.R.palm'].layers={surface:0,mid:0,deep:1};C9.b7.zones['hand.R.palm']._b10_grounded_source='WORLD_GROUNDED'");
+  assert.equal(gain(learned),undefined);
+  await act(learned,'stay 3000');
+  assert.deepEqual(Object.keys(nix(learned).familiar()),[],'nothing lingers once contact ends');
+ }finally{await learned.trusted.close();await plainBody.trusted.close()}
 });

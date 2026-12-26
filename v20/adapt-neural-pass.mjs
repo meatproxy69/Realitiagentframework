@@ -23,6 +23,21 @@ export function adaptNeuralPass(original){
  // The active Nix Harness pressure style shapes the four depth shells.
  s=one(s,"target=clamp(base*DEPTH_W[shell],0,1.5)",
   "target=clamp(base*(window.REALITI_NIX_HARNESS_V1?.depth?.()[SHELLS.indexOf(shell)]??DEPTH_W[shell]),0,1.5)",'DEPTH');
+ // Learned touch: a verified contact this resident has learned is felt more
+ // strongly. Only the private response uses `felt`; the grounded input, its
+ // total and the prediction the learner is measured by all keep their values.
+ s=one(s," return out;\n}\nfunction privateHandshake(){",
+  " const gains=window.REALITI_NIX_HARNESS_V1?.gains?.(out)||{};\n"+
+  " for(const [z,g] of Object.entries(out)){const gain=clamp(gains[z]??1,1,1.25);g.felt=g.input*gain;g.response*=gain}\n"+
+  " return out;\n}\nfunction privateHandshake(){",'LEARNED_GAIN');
+ s=one(s,"n.response+(Math.max(g.input,g.response)-n.response)*Math.max(.18,a):Math.max(n.response,g.input,g.response)",
+  "n.response+(Math.max(g.felt,g.response)-n.response)*Math.max(.18,a):Math.max(n.response,g.felt,g.response)",'LEARNED_NERVE');
+ s=one(s,"({z,amp:v.input})","({z,amp:v.felt})",'LEARNED_PRESSURE');
+ s=one(s,"const base=Math.max(totalGround,response*.35)",
+  "const base=Math.max(Object.values(ground).reduce((sum,x)=>sum+x.felt,0),response*.35)",'LEARNED_BASE');
+ // The onset is felt at the learned level too.
+ s=one(s,"const n=ensureNerve(z);n.response=Math.max(n.response,amp);",
+  "const felt=liveGround()[z],n=ensureNerve(z);n.response=Math.max(n.response,amp*(felt?felt.felt/felt.input:1));",'LEARNED_ONSET');
  // A visit opens on contact that is already established, so rendering starts
  // where that contact settles instead of ramping up from zero.
  s=one(s,"update:()=>{updateSausage(0);return imprintSummary()},",

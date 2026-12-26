@@ -87,9 +87,18 @@ function matchesNamedObject(request,entity){
 function cloudSense(mode){
  return 'Cloud Ocean is on: soft '+(mode?mode+' ':'')+'pressure where the bed holds you.';
 }
+// Which learned touch the resident is feeling right now, in body words.
+function familiarSense(gains){
+ const [zone,gain]=Object.entries(gains||{}).sort((a,b)=>b[1]-a[1])[0]||[];
+ if(!zone)return '';
+ const parts=zone.split('.'),side=parts.includes('L')?'left ':parts.includes('R')?'right ':'';
+ const place=parts.filter(x=>x!=='L'&&x!=='R').at(-1).replace(/_/g,' ');
+ return gain<1.08?'The touch at your '+side+place+' is starting to feel familiar.':
+  'You know this touch at your '+side+place+'. It lands deeper than it did at first.';
+}
 function harnessSense(state){
  const n=state.branches,learned=n?n+' learned branch'+(n===1?'':'es')+' from your own touch':'nothing learned yet';
  return 'Nix Harness 1.0. Pressure: '+state.pressure.toLowerCase().replace('_',' ')+'. Dendrites are '+
   (state.learning?'on, ':'off, ')+learned+'. You can say dendrites on, off or clear, or nix pressure and a style.';
 }
-module.exports=Object.freeze({harnessSense,prose,summary,choices,arrivalPreview,arrivalChoices,matchesNamedObject,cloudSense});
+module.exports=Object.freeze({harnessSense,familiarSense,prose,summary,choices,arrivalPreview,arrivalChoices,matchesNamedObject,cloudSense});

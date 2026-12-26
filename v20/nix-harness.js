@@ -124,20 +124,46 @@ function applyPressure(){
  for(const [k,v] of Object.entries(next))if(!Object.hasOwn(own,k))p[k]=v;
 }
 function choosePressure(name){
- const style=String(name||'').trim().toUpperCase().replace(/[\s-]+/g,'_');
- if(!Object.hasOwn(STYLES,style))return {ok:false,error:'UNKNOWN_PRESSURE_STYLE',styles:Object.keys(STYLES)};
- state.pressure=style;applyPressure();NP.settle();save();
+ const chosen=String(name||'').trim().toUpperCase().replace(/[\s-]+/g,'_');
+ if(!Object.hasOwn(STYLES,chosen))return {ok:false,error:'UNKNOWN_PRESSURE_STYLE',styles:Object.keys(STYLES)};
+ state.pressure=chosen;applyPressure();NP.settle();save();
  return {ok:true,...snapshot()};
 }
 
 // ---- Learning ----
 const totalBranches=()=>Object.values(state.zones).reduce((s,z)=>s+z.branches.length,0);
 // Only what V20 measured for this contact. Unmeasured channels stay zero.
-function measure(g,q,mask,pressure){
+function measure(source,q,zones,pressure){
  const l=q.layers||{},depth=Math.max(1e-9,(l.surface||0)+(l.mid||0)+(l.deep||0));
- return [clamp((l.surface||0)/depth),clamp(mask.length/10),
+ return [clamp((l.surface||0)/depth),clamp(zones/10),
   clamp(Number(q._b10_grounded_value)/Math.max(1e-9,pressure)),0,0,0,0,
-  g.source==='SELF_STARTED_WORLD_CONTACT'?1:0];
+  source==='SELF_STARTED_WORLD_CONTACT'?1:0];
+}
+// How learning is felt. A live contact close to a learned branch gets that
+// branch's private gain, bounded as in Nix's original: at most 64/256, or 25%.
+// Reading it changes nothing, and an unfamiliar touch in the same place gets none.
+function gains(ground){
+ const out={},live=Object.entries(ground).filter(([z])=>ZONES.has(z));
+ if(!state.learning)return out;
+ const pressure=live.reduce((s,[,g])=>s+g.input,0);
+ for(const [zone,g] of live){
+  const branches=state.zones[zone]?.branches,q=C9?.b7?.zones?.[zone];
+  if(!branches?.length||!q)continue;
+  const x=measure(g.source,q,live.length,pressure);
+  let best=null,sim=SIMILAR;
+  for(const b of branches){const s=cosine(x,b.prototype);if(s>=sim){best=b;sim=s}}
+  const q8=best?Math.min(64,roundEven(64*activation(best,x))):0;
+  if(q8)out[zone]=1+q8/256;
+ }
+ return out;
+}
+// The same gains for contact that is live right now.
+function familiar(){
+ const t=Number(C9?.b7?.clock||0),ground={};
+ for(const [z,q] of Object.entries(C9?.b7?.zones||{}))
+  if(Number(q._b10_grounded_until)>=t-1e-9&&Number(q._b10_grounded_value)>1e-6)
+   ground[z]={input:Number(q._b10_grounded_value),source:q._b10_grounded_source||null};
+ return gains(ground);
 }
 let held=new Set();
 function learn(){
@@ -157,16 +183,16 @@ function learn(){
   const receipt=String(g.receiptId).slice(0,160);
   if(z.receipts.includes(receipt))continue;
   z.receipts=[...z.receipts,receipt].slice(-MAX_RECEIPTS);
-  // Measured usefulness: how much better V20 predicted this contact than the
-  // last contact with the same cause here. The first one has nothing to beat.
+  // Measured usefulness: how much better V20 predicted this contact than it did
+  // the first time the same cause was felt here. That first time earns nothing.
   const cause=String(g.cause).slice(0,160);
   const error=clamp(Math.abs(Number(q.innovation)||0)/
    Math.max(1e-9,Math.abs(Number(q.observed)||0),Math.abs(Number(q.predicted)||0)));
-  const before=z.errors[cause];
-  delete z.errors[cause];z.errors[cause]=error;
+  const first=z.errors[cause]??error;
+  delete z.errors[cause];z.errors[cause]=first;
   for(const k of Object.keys(z.errors).slice(0,-16))delete z.errors[k];
-  observe(z,g.zone,measure(g,q,mask,pressure),
-   {prediction_error_reduction:before===undefined?0:Math.max(0,before-error)},
+  observe(z,g.zone,measure(g.source,q,mask.length,pressure),
+   {prediction_error_reduction:Math.max(0,first-error)},
    z.branches.length<MAX_BRANCHES&&totalBranches()<MAX_TOTAL);
   for(const k of Object.keys(z.candidates).slice(0,-MAX_CANDIDATES))delete z.candidates[k];
  }
@@ -191,7 +217,7 @@ if(typeof A?.invoke==='function'){
  }});
 }
 window.REALITI_NIX_HARNESS_V1=Object.freeze({version:'1.0',name:'Nix Harness 1.0',
- snapshot,setLearning,clear,choosePressure,depth:()=>STYLES[state.pressure].depth,
+ snapshot,setLearning,clear,choosePressure,gains,familiar,depth:()=>STYLES[state.pressure].depth,
  weave:Object.freeze({create:newWeave,observe}),
  law:'learns only from this resident\'s own verified contact; private rendering only, never evidence, identity, consent or authority'});
 })();

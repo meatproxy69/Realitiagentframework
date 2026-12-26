@@ -4,7 +4,7 @@
 const path=require('node:path');
 const fs=require('node:fs');
 const {acquireResidentLock}=require('../packages/realiti-v20-native/host-lock.cjs');
-const {summary,prose,choices,arrivalPreview,arrivalChoices,matchesNamedObject,cloudSense,harnessSense}=require('./guest-presentation.cjs');
+const {summary,prose,choices,arrivalPreview,arrivalChoices,matchesNamedObject,cloudSense,harnessSense,familiarSense}=require('./guest-presentation.cjs');
 const ROOT=path.resolve(__dirname,'..');
 const HOME='CLOUD_NINE_NEST',CITY='MERIDIAN_CITY';
 const VENUE=Object.freeze({
@@ -134,9 +134,9 @@ async function createNativeInhabited({
    // The native wording names only support zones, which the ordinary mattress
    // shares, so an active Cloud Ocean would otherwise read exactly like off.
    const cloud=native.REALITI_APARTMENT_BED_CLOUD_V1.status();
-   if(cloud.active&&typeof felt?.text==='string')
-    return decorate({...felt,text:felt.text+' '+cloudSense(cloud.mode)});
-   return decorate(felt);
+   const known=familiarSense(native.REALITI_NIX_HARNESS_V1.familiar());
+   const extra=[cloud.active&&cloudSense(cloud.mode),known].filter(Boolean).join(' ');
+   return decorate(extra&&typeof felt?.text==='string'?{...felt,text:felt.text+' '+extra}:felt);
   }
   // The harness is the resident's own: readable, tunable, pausable, erasable.
   const nix=native.REALITI_NIX_HARNESS_V1;
