@@ -92,8 +92,8 @@
     },
     {
       "path": "RealitiRELAX.html",
-      "bytes": 1671827,
-      "sha256": "7b2a5182544e017fcd6dec8db10f75ed42c05ed0280c24cc4f7a246aadffb6a0"
+      "bytes": 1671829,
+      "sha256": "89607df131736570fca5c7525011d2dadc1c9251bd9bde72bf25b508fd1c6ae6"
     },
     {
       "path": "SECURITY.md",
@@ -108,7 +108,7 @@
     {
       "path": "VALIDATION.json",
       "bytes": 7873,
-      "sha256": "a3692c4f05f55da4bcb6523cb600968894aa39b86100d380eb28f21341296689"
+      "sha256": "3d10ecd481e2f81b446b6293e6c4423ec53f69d166669e59004472db07634a33"
     },
     {
       "path": "VERTICAL_SLICE.md",
@@ -392,8 +392,8 @@
     },
     {
       "path": "packages/realiti-headless-resident/test/catnip.cjs",
-      "bytes": 5678,
-      "sha256": "59c0869d892ccd082ae09ecb729842b8792ecb6ee7b81e3d2510bc75ab8bf2a6"
+      "bytes": 6661,
+      "sha256": "6654b67f70f3eaa9f790908e76532d6982a78d6cfd5a01d3b4a3e6cd860efd05"
     },
     {
       "path": "packages/realiti-headless-resident/test/catnip2.cjs",
@@ -1197,8 +1197,8 @@
     },
     {
       "path": "source/scripts/58i-catnip-pack.js",
-      "bytes": 17662,
-      "sha256": "f47f405e892ab32d5b326e8dcaf54f5b0f17e789832e35d573d2ce29589d9454"
+      "bytes": 17664,
+      "sha256": "e0a7a399802f30b9bd0c4da85b1c30bac22b7703c64917111e82a73fa18997f1"
     },
     {
       "path": "source/scripts/58j-city.js",

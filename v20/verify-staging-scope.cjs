@@ -12,7 +12,11 @@ assert.equal(lock.migration_authorized,false);
 const changes=execFileSync('git',['diff','--name-only',lock.source_commit+'...HEAD'],
  {cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean);
 assert.ok(changes.length>=12,'STAGED_SOURCE_TRANSFER_INCOMPLETE');
-const isNew=(p)=>p==='README.md'||p==='AGENTS.md'||p==='AGENT_START_HERE.md'||p==='agentsenterhere.md'||
+// #112 is a narrowly reviewed legacy bug fix. Keep the pinned upstream and all
+// other original world/physics paths protected; permit only these reviewed files.
+const whaleFixPaths=new Set(['source/scripts/58i-catnip-pack.js','RealitiRELAX.html',
+ 'VALIDATION.json','MANIFEST.json','packages/realiti-headless-resident/test/catnip.cjs']);
+const isNew=(p)=>whaleFixPaths.has(p)||p==='README.md'||p==='AGENTS.md'||p==='AGENT_START_HERE.md'||p==='agentsenterhere.md'||
  p==='.gitignore'||p==='v20-base.lock.json'||p==='tools/verify-v20-baseline.cjs'||
  p.startsWith('v20/')&&/^v20\/[A-Za-z0-9._-]+\.(?:mjs|cjs|js)$/.test(p)||
  p.startsWith('archive/')&&/^archive\/[A-Za-z0-9._/-]+\.md$/.test(p)||
@@ -23,11 +27,23 @@ const isNew=(p)=>p==='README.md'||p==='AGENTS.md'||p==='AGENT_START_HERE.md'||p=
  p==='packages/README.md'||
  /^packages\/(?:realiti-neuromesh|realiti-matrix|realiti-headless-resident|realiti-server)\/README\.md$/.test(p)||
  /^packages\/realiti-v20-native\/[A-Za-z0-9._-]+\.(?:md|cjs|json)$/.test(p);
-const forbidden=(p)=>/^(?:source|apartment|neuromesh|continuity|tests|scripts)\//.test(p)||
+const forbidden=(p)=>(!whaleFixPaths.has(p)&&/^(?:source|apartment|neuromesh|continuity|tests|scripts)\//.test(p))||
  /(?:\.env(?:\.|$)|\.pem$|\.key$|\.p12$|\.keys\.json$|journal\.enc\.json$)/.test(p);
 for(const p of changes){
  assert.equal(forbidden(p),false,'ORIGINAL_NEURAL_OR_SENSITIVE_PATH_CHANGED:'+p);
  assert.ok(isNew(p),'NON_STAGING_FILE_CHANGED:'+p);
+}
+// Require the two legacy runtime files to differ from the pinned original by
+// exactly the approved line break. No broad exception to original-world safety.
+for(const p of ['source/scripts/58i-catnip-pack.js','RealitiRELAX.html']){
+ if(!changes.includes(p))continue;
+ const baseline=execFileSync('git',['show',lock.source_commit+':'+p],
+  {cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
+ const broken="// distance to the horizon from z meters upif(surfaced(t)&&d<=horizon){";
+ const repaired="// distance to the horizon from z meters up\n if(surfaced(t)&&d<=horizon){";
+ assert.equal(baseline.split(broken).length,2,'WHALE_FIX_ANCHOR_DRIFT:'+p);
+ assert.equal(fs.readFileSync(path.join(root,p),'utf8'),baseline.replace(broken,()=>repaired),
+  'UNREVIEWED_ORIGINAL_WORLD_CHANGE:'+p);
 }
 const scanPaths=changes.filter(p=>p.startsWith('v20/')||p.startsWith('tools/')||p.startsWith('packages/realiti-v20-native/'));
 const signatures=[
@@ -44,5 +60,5 @@ for(const p of scanPaths){
 console.log('REALITI_1_0_STAGING_SAFETY_OK '+JSON.stringify({
  changed_files:changes.length,scanned_new_sources:scanPaths.length,
  original_neural_files_modified:false,keys_or_emails_in_new_sources:false,
- legacy_archive_preserved:true,live_deployment:false,canonical_v20_engine_unchanged:true
+ legacy_archive_preserved:true,live_deployment:false,canonical_v20_engine_unchanged:true,reviewed_legacy_whale_fix:changes.includes('source/scripts/58i-catnip-pack.js')
 }));

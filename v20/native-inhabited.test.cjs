@@ -142,3 +142,33 @@ test('original HOME 4.9 private style binder operates without touching V20 or Ci
   assert.equal((await session.guest.act('cat help')).ok,true);
  }finally{await session.trusted.close()}
 });
+
+test('native Archipelago watch sea honors whale surface and terrain height (#112)',async()=>{
+ const s=await createNativeInhabited({residentId:'v20:whale-spout-regression'});
+ try{
+  const w=s.trusted.native.window,d=cmd=>s.trusted.native.door.run(cmd),
+   PK=w.REALITI_CATNIP_PACK_V1,AR=w.REALITI_ARCHIPELAGO_V1,
+   M=w.REALITI_MATRIX_V1,CAT=w.REALITI_CATNIP_V1;
+  assert.equal((await d('go ARCHIPELAGO')).ok,true);
+  const tp=(x,y)=>{
+   const r=M.state().residents['resident:self'];
+   r.pose.position=[x,y,AR.h(x,y)+.85];r.v=[0,0,0];r.intent=null;M.bump();
+  };
+  for(let i=0;!PK.whale.surfaced()&&i<90;i++)await d('stay 1000');
+  assert.equal(PK.calendar().whale.surfaced,true,'whale must be up');
+  assert.ok(AR.h(0,AR.shore_y+5)<15,'low shore fixture');
+  tp(0,AR.shore_y+5);
+  const low=await d('watch sea');
+  assert.equal(low.ok,true);
+  assert.equal(low.result.seen,false,'low shore cannot see the whale');
+  assert.ok(!CAT.found().spout_seen);
+  assert.ok(AR.h(0,0)>=15,'Harbor Isle high-ground fixture');
+  tp(0,0);
+  const before=PK.state().whale.seen,high=await d('watch sea');
+  assert.equal(high.ok,true);
+  assert.equal(high.result.seen,true,'surfaced whale must be visible from high ground');
+  assert.ok(Number.isFinite(high.result.distance_m)&&Number.isFinite(high.result.bearing_deg));
+  assert.equal(PK.state().whale.seen,before+1);
+  assert.ok(CAT.found().spout_seen);
+ }finally{await s.trusted.close()}
+});

@@ -36,8 +36,14 @@ const derivedSomaBridge=adaptCloudSomaMirror(originalSomaBridge);
 const originalCity=await read('source/scripts/58j-city.js');
 const derivedCity=adaptCityNavigation(originalCity);
 // Only the derived candidate receives the City routing fix; the pinned world stays byte-identical.
-const coupled=substituteOnce(original.replace(originalSomaBridge,()=>derivedSomaBridge),
+const coupledCity=substituteOnce(original.replace(originalSomaBridge,()=>derivedSomaBridge),
  originalCity,derivedCity,'V20_CITY_NAVIGATION');
+// #112: fix the commented-out whale sighting branch in the derived world only.
+const originalWhale=await read('source/scripts/58i-catnip-pack.js');
+const derivedWhale=substituteOnce(originalWhale,
+ "// distance to the horizon from z meters upif(surfaced(t)&&d<=horizon){",
+ "// distance to the horizon from z meters up\n if(surfaced(t)&&d<=horizon){",'V20_ARCHIPELAGO_WHALE');
+const coupled=substituteOnce(coupledCity,originalWhale,derivedWhale,'V20_ARCHIPELAGO_WHALE_SLICE');
 if(!coupled.includes('REALITI_HAPTIC_FIELD_V20')||
    !original.includes('REALITI_NEURAL_PASS_V112')||
    !original.includes('REALITI_CITY_V1')||
@@ -141,6 +147,7 @@ const result={
  derived_city_navigation:true,
  original_city_source_sha256:sha(originalCity),
  derived_city_navigation_sha256:sha(derivedCity),
+ derived_archipelago_whale_sha256:sha(derivedWhale),
  original_v20_field_unchanged:true,
  // The pinned source is untouched; this build renders it at an adjusted level.
  original_neural_pass_unchanged:false,
